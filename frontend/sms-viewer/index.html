@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SMS Viewer</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #f3f4f6;
+        color: #111827;
+      }
+
+      .page {
+        min-height: 100vh;
+        display: none;
+        padding: 24px;
+      }
+
+      .page.active {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .card {
+        width: 100%;
+        max-width: 500px;
+        background: white;
+        padding: 24px;
+        border-radius: 12px;
+        border: 1px solid #e5e7eb;
+      }
+
+      h1 {
+        margin-top: 0;
+        margin-bottom: 20px;
+        font-size: 28px;
+      }
+
+      input {
+        width: 100%;
+        padding: 14px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        font-size: 16px;
+        margin-bottom: 16px;
+      }
+
+      button {
+        width: 100%;
+        padding: 14px;
+        border: none;
+        border-radius: 8px;
+        background: #2563eb;
+        color: white;
+        font-size: 16px;
+        cursor: pointer;
+      }
+
+      button:hover {
+        background: #1d4ed8;
+      }
+
+      .sms-container {
+        width: 100%;
+        max-width: 900px;
+      }
+
+      .sms-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+      }
+
+      .sms-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .sms-item {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        padding: 16px;
+      }
+
+      .sms-top {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+      }
+
+      .sender {
+        font-weight: bold;
+        font-size: 16px;
+      }
+
+      .time {
+        font-size: 13px;
+        color: #6b7280;
+      }
+
+      .body {
+        font-size: 14px;
+        line-height: 1.5;
+        color: #374151;
+        white-space: pre-wrap;
+      }
+
+      .loading,
+      .empty,
+      .error {
+        padding: 20px;
+        text-align: center;
+        background: white;
+        border-radius: 10px;
+        border: 1px solid #e5e7eb;
+      }
+
+      .error {
+        color: red;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- PAGE 1 -->
+    <div class="page active" id="login-page">
+      <div class="card">
+        <h1>Enter Phone Number</h1>
+
+        <input
+          type="tel"
+          id="phone-input"
+          inputmode="numeric"
+          autocomplete="tel"
+          placeholder="+2348012345678"
+        />
+
+        <button onclick="loadSms()">View SMS</button>
+      </div>
+    </div>
+
+    <!-- PAGE 2 -->
+    <div class="page" id="sms-page">
+      <div class="sms-container">
+        <div class="sms-header">
+          <h1>SMS Inbox</h1>
+
+          <button style="width: auto; padding: 10px 16px" onclick="goBack()">
+            Back
+          </button>
+        </div>
+
+        <div id="sms-content">
+          <div class="loading">Loading messages...</div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const API_BASE_URL = 'https://chauffer.onrender.com/api/v1';
+      // const API_BASE_URL = "http://localhost:5009/api/v1";
+
+      const SampleMessages = [
+        {
+          sender: '+2348012345678',
+          time: '2024-06-01 10:30 AM',
+          body: 'Hello! This is a sample SMS message.',
+        },
+        {
+          sender: '+2348098765432',
+          time: '2024-06-01 11:00 AM',
+          body: "Don't forget our meeting at 2 PM.",
+        },
+        {
+          sender: '+2348076543210',
+          time: '2024-06-01 12:15 PM',
+          body: 'Your OTP code is 123456.',
+        },
+      ];
+
+      async function loadSms() {
+        const phone = document.getElementById('phone-input').value.trim();
+
+        if (!phone) {
+          alert('Phone number is required');
+          return;
+        }
+
+        document.getElementById('login-page').classList.remove('active');
+
+        document.getElementById('sms-page').classList.add('active');
+
+        const smsContent = document.getElementById('sms-content');
+
+        smsContent.innerHTML = `
+        <div class="loading">
+          Loading messages...
+        </div>
+      `;
+
+        let messages = [];
+        try {
+          const response = await fetch(
+            `${API_BASE_URL}/sms/list?recipientPhoneNumber=${encodeURIComponent(phone)}`,
+          );
+          messages = await response.json();
+
+          if (!Array.isArray(messages.data) || messages.data.length === 0) {
+            smsContent.innerHTML = `
+            <div class="empty">
+              No SMS messages found.
+            </div>
+          `;
+            return;
+          }
+
+          smsContent.innerHTML = `
+          <div class="sms-list">
+            ${messages.data
+              .map(
+                (message) => `
+              <div class="sms-item">
+
+                <div class="sms-top">
+                  <div class="sender">
+                    ${message.sender}
+                  </div>
+
+                  <div class="time">
+                    ${
+                      message.createdAt
+                        ? new Date(message.createdAt).toLocaleString()
+                        : ''
+                    }
+                  </div>
+                </div>
+
+                <div class="body">
+                  ${message.message}
+                </div>
+
+              </div>
+            `,
+              )
+              .join('')}
+          </div>
+        `;
+        } catch (error) {
+          smsContent.innerHTML = `
+                  <div class="error">
+                    Failed to load SMS messages.
+                  </div>
+                `;
+
+          console.error(error);
+        }
+      }
+
+      function goBack() {
+        document.getElementById('sms-page').classList.remove('active');
+
+        document.getElementById('login-page').classList.add('active');
+      }
+    </script>
+  </body>
+</html>

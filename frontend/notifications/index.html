@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Server Sent Events Demo</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: Arial, sans-serif;
+        position: relative;
+        background-color: #f0f0f0;
+        color: #333;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+      }
+
+      .notification-bell {
+        position: relative;
+        width: 6rem;
+        height: 6rem;
+        cursor: pointer;
+      }
+
+      .bell-icon {
+        width: 100%;
+        height: 100%;
+      }
+
+      .new-sign {
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        background-color: red;
+        color: white;
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        font-size: 16px;
+        text-align: center;
+        line-height: 30px;
+        display: none;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="notification-bell" onclick="displayNotifications()">
+      <img src="bell.jpg" alt="Notification Bell" class="bell-icon" />
+      <div class="new-sign" id="new-sign">0</div>
+    </div>
+    <script>
+      let notificationCount = 0;
+      let accumulatedData = '';
+
+      // Create an Audio object for notification sound
+      const notificationSound = new Audio('notification.mp3');
+
+      // You must fetch a session token. It is what acts as the auth layer for SSE - /api/v1/sse
+      const eventSource = new EventSource(
+        'http://localhost:5009/api/v1/notifications/events/H4IWPREW6keC',
+      );
+
+      eventSource.onmessage = function (event) {
+        console.log('Event Data', JSON.parse(event.data));
+
+        accumulatedData += event.data + '\n';
+        notificationCount++;
+
+        const newSignElement = document.getElementById('new-sign');
+        newSignElement.textContent = notificationCount;
+        newSignElement.style.display = 'block';
+
+        // Play the notification sound
+        notificationSound.play().catch((error) => {
+          console.error('Error playing sound:', error);
+        });
+      };
+
+      function displayNotifications() {
+        if (notificationCount > 0) {
+          alert('Notifications:\n' + accumulatedData);
+
+          notificationCount = 0;
+          accumulatedData = '';
+
+          const newSignElement = document.getElementById('new-sign');
+          newSignElement.textContent = notificationCount;
+          newSignElement.style.display = 'none';
+        }
+      }
+    </script>
+  </body>
+</html>
