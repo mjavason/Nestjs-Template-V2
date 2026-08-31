@@ -2,7 +2,7 @@ import { paginate } from '@/helpers/pagination.helper';
 import { UpdateProfileDto } from '@/modules/user/dtos/update-profile.dto';
 import { User, UserDocumentType } from '@common/models/user/user.schema';
 import { UserStatusEnum } from '@common/types/user/user.enum';
-import { grafanaLogger } from '@configs/logger/logger.config';
+import { lokiLogger } from '@configs/logger/logger.config';
 import {
   BadRequestException,
   Injectable,
@@ -122,7 +122,7 @@ export class UserService {
     userId: string,
     dto: UpdateProfileDto | UpdateProfileAdminDto,
   ) {
-    grafanaLogger.info({
+    lokiLogger.info({
       context: `${UserService.name}#${this.updateProfile.name}`,
       message: 'Updating user profile',
       userId,
@@ -132,7 +132,7 @@ export class UserService {
     try {
       await this.userModel.findByIdAndUpdate(userId, dto);
 
-      grafanaLogger.info({
+      lokiLogger.info({
         context: `${UserService.name}#${this.updateProfile.name}`,
         message: 'User profile updated successfully',
         userId,
@@ -140,7 +140,7 @@ export class UserService {
 
       return { success: true, message: 'Profile updated' };
     } catch (error: any) {
-      grafanaLogger.error({
+      lokiLogger.error({
         context: `${UserService.name}#${this.updateProfile.name}`,
         message: 'Error updating user profile',
         userId,

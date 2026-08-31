@@ -5,7 +5,7 @@ import { getModelToken } from '@nestjs/mongoose';
 import { Test, TestingModule } from '@nestjs/testing';
 
 jest.mock('@configs/logger/logger.config', () => ({
-  grafanaLogger: {
+  lokiLogger: {
     info: jest.fn(),
     error: jest.fn(),
     warn: jest.fn(),

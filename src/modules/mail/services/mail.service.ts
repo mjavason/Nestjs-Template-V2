@@ -1,7 +1,7 @@
 import { SendMailDTO } from '@/modules/mail/validation/send-simple-mail.validation';
 import configuration from '@configs/configuration';
 import { APP_NAME } from '@configs/constants/constants';
-import { grafanaLogger } from '@configs/logger/logger.config';
+import { lokiLogger } from '@configs/logger/logger.config';
 import { transporter } from '@configs/mail/mail.config';
 import { Injectable } from '@nestjs/common';
 import axios from 'axios';
@@ -42,7 +42,7 @@ export class MailService {
       );
     }
 
-    grafanaLogger.info({
+    lokiLogger.info({
       context: `${MailService.name}#${this.sendMail.name}`,
       message: 'Sending mail via transporter',
       recipientEmail,
@@ -63,7 +63,7 @@ export class MailService {
     mailHtmlBody: string,
     mailSubject: string,
   ) => {
-    grafanaLogger.info({
+    lokiLogger.info({
       context: `${MailService.name}#${this.sendMail.name}`,
       message: 'Sending mail via smtp bridge',
       recipientEmail,

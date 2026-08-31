@@ -9,7 +9,7 @@ jest.mock('@configs/mail/mail.config', () => ({
 }));
 
 jest.mock('@configs/logger/logger.config', () => ({
-  grafanaLogger: {
+  lokiLogger: {
     info: jest.fn(),
     error: jest.fn(),
     warn: jest.fn(),

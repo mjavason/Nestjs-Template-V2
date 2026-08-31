@@ -16,7 +16,7 @@ jest.mock('firebase-admin', () => ({
   auth: jest.fn().mockReturnValue({ verifyIdToken: jest.fn() }),
 }));
 jest.mock('@configs/logger/logger.config', () => ({
-  grafanaLogger: {
+  lokiLogger: {
     info: jest.fn(),
     error: jest.fn(),
     warn: jest.fn(),
