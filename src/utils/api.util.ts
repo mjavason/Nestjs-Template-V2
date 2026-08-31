@@ -40,7 +40,7 @@ export class ApiService {
         message: 'API request failed',
         method,
         url,
-        data,
+        request: data,
         errorMessage: error?.response?.data || error.message,
         error,
       });
