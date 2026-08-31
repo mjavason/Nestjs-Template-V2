@@ -1,3 +1,5 @@
+import configuration from '@configs/configuration';
+import { AppStageEnum } from '@configs/constants/constants';
 import { lokiLogger } from '@configs/logger/logger.config';
 import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios';
 
@@ -35,12 +37,21 @@ export class ApiService {
 
       return response.data;
     } catch (error: any) {
+      if (configuration().APP_STAGE === AppStageEnum.LOCAL) {
+        console.log(
+          'API request failed:',
+          error?.response?.data || error.message,
+        );
+      }
+
       lokiLogger.error({
         context: `${ApiService.name}#${this.request.name}`,
         message: 'API request failed',
-        method,
-        url,
-        request: data,
+        request: {
+          method,
+          url,
+          data,
+        },
         errorMessage: error?.response?.data || error.message,
         error,
       });
