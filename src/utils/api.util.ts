@@ -1,4 +1,4 @@
-import { grafanaLogger } from '@configs/logger/logger.config';
+import { lokiLogger } from '@configs/logger/logger.config';
 import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios';
 
 export class ApiService {
@@ -35,11 +35,12 @@ export class ApiService {
 
       return response.data;
     } catch (error: any) {
-      grafanaLogger.error({
+      lokiLogger.error({
         context: `${ApiService.name}#${this.request.name}`,
         message: 'API request failed',
         method,
         url,
+        data,
         errorMessage: error?.response?.data || error.message,
         error,
       });

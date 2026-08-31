@@ -1,6 +1,6 @@
 import configuration from '@configs/configuration';
 import { AppStageEnum } from '@configs/constants/constants';
-import { grafanaLogger } from '@configs/logger/logger.config';
+import { lokiLogger } from '@configs/logger/logger.config';
 import {
   ArgumentsHost,
   BadRequestException,
@@ -9,16 +9,18 @@ import {
   HttpException,
   HttpStatus,
 } from '@nestjs/common';
-import { Response } from 'express';
+import { Request, Response } from 'express';
 import { MongooseError } from 'mongoose';
 
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {
-  catch(exception: any, host: ArgumentsHost) {
-    if (configuration().APP_STAGE === AppStageEnum.LOCAL)
+  catch(exception: unknown, host: ArgumentsHost) {
+    if (configuration().APP_STAGE === AppStageEnum.LOCAL) {
       console.error(exception);
+    }
 
     const ctx = host.switchToHttp();
+    const request = ctx.getRequest<Request>();
     const response = ctx.getResponse<Response>();
 
     let status = HttpStatus.INTERNAL_SERVER_ERROR;
@@ -27,7 +29,9 @@ export class HttpExceptionFilter implements ExceptionFilter {
 
     if (exception instanceof BadRequestException) {
       status = exception.getStatus();
+
       const res = exception.getResponse();
+
       const msg =
         typeof res === 'object' && res !== null && 'message' in res
           ? (res as any).message
@@ -37,6 +41,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
         message = msg[0].includes(':')
           ? msg[0].split(':').slice(1).join(':').trim()
           : msg[0];
+
         errors = msg.map((m) =>
           m.includes(':') ? m.split(':').slice(1).join(':').trim() : m,
         );
@@ -50,7 +55,9 @@ export class HttpExceptionFilter implements ExceptionFilter {
       }
     } else if (exception instanceof HttpException) {
       status = exception.getStatus();
+
       const res = exception.getResponse();
+
       const msg =
         typeof res === 'object' && res !== null && 'message' in res
           ? (res as any).message
@@ -65,7 +72,9 @@ export class HttpExceptionFilter implements ExceptionFilter {
     } else if (exception instanceof MongooseError) {
       status = HttpStatus.BAD_REQUEST;
       message = exception.message;
+
       const mongooseErrors = (exception as any).errors;
+
       if (mongooseErrors) {
         errors = Object.values(mongooseErrors).map((e: any) => e.message);
       }
@@ -76,33 +85,29 @@ export class HttpExceptionFilter implements ExceptionFilter {
       message,
       ...(errors && { errors }),
     };
-    const request = host.switchToHttp().getRequest() as {
-      url: string;
-      method: string;
+
+    const requestLog = {
+      method: request.method,
+      url: request.originalUrl,
+      body: request.body,
+      query: request.query,
+      params: request.params,
+      ip: request.ip,
     };
 
     if (status === HttpStatus.INTERNAL_SERVER_ERROR) {
-      grafanaLogger.fatal({
+      lokiLogger.fatal({
         context: HttpExceptionFilter.name,
         message: 'Internal Server Error',
-        errorMetadata: {
-          apiRoute: request.url,
-          method: request.method,
-          message: exception.message,
-          stack: exception.stack,
-        },
+        request: requestLog,
+        error: exception,
       });
     } else {
-      grafanaLogger.error({
+      lokiLogger.error({
         context: HttpExceptionFilter.name,
         message: `Error Response [${status}]:`,
+        request: requestLog,
         error: errorResponse,
-        errorMetadata: {
-          apiRoute: request.url,
-          method: request.method,
-          message: exception.message,
-          stack: exception.stack,
-        },
       });
     }
 

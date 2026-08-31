@@ -39,7 +39,7 @@ if (configuration().APP_STAGE === AppStageEnum.LOCAL) {
   transports.push(onlineTransport);
 }
 
-export const grafanaLogger = pino({
+export const lokiLogger = pino({
   redact: {
     paths: ['*.password', '*.Password', '*.PASSWORD', 'password'],
     censor: '[Redacted]',
