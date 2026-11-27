@@ -19,7 +19,6 @@ import {
   BadRequestException,
   ForbiddenException,
   Injectable,
-  NotImplementedException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
@@ -48,15 +47,7 @@ export class AuthService {
     }
   }
 
-  async verifyIdToken(data: SocialSignUpDto) {
-    if (data.provider === 'google.com') {
-      return await this.verifyGoogleToken(data.token);
-    }
-
-    throw new NotImplementedException('Provider unavailable');
-  }
-
-  async verifyGoogleToken(token: string): Promise<{
+  async verifyFirebaseToken(token: string): Promise<{
     firstName: string;
     lastName: string;
     picture: string;
@@ -66,7 +57,7 @@ export class AuthService {
       const decodedToken = await firebaseAdmin.auth().verifyIdToken(token);
       const [firstName, lastName] = decodedToken.name.split(' ');
       lokiLogger.info({
-        context: `${AuthService.name}#${this.verifyGoogleToken.name}`,
+        context: `${AuthService.name}#${this.verifyFirebaseToken.name}`,
         message: 'Google token verified successfully',
         email: decodedToken.email,
       });
@@ -78,7 +69,7 @@ export class AuthService {
       };
     } catch (err) {
       lokiLogger.error({
-        context: `${AuthService.name}#${this.verifyGoogleToken.name}`,
+        context: `${AuthService.name}#${this.verifyFirebaseToken.name}`,
         message: '[Google] Failed to decode/verify id token',
         err,
       });
@@ -87,7 +78,7 @@ export class AuthService {
   }
 
   async socialAuth(data: SocialSignUpDto): Promise<AuthSignupOutputData> {
-    const decoded = await this.verifyIdToken(data);
+    const decoded = await this.verifyFirebaseToken(data.token);
     const userName = decoded.email;
     const email = decoded.email;
     let user = await this.userModel.findOne({
