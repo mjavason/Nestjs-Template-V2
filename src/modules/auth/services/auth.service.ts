@@ -1,3 +1,4 @@
+import { generateUniqueUserNameFromEmail } from '@/helpers/generate-unique-username.helper';
 import { ConfirmEmailDto } from '@/modules/auth/dtos/confirm-email-address.dto';
 import { ConfirmPhoneNumberDto } from '@/modules/auth/dtos/confirm-phone-number.dto';
 import { ForgotPasswordDto } from '@/modules/auth/dtos/forgot-email.dto';
@@ -79,8 +80,13 @@ export class AuthService {
 
   async socialAuth(data: SocialSignUpDto): Promise<AuthSignupOutputData> {
     const decoded = await this.verifyFirebaseToken(data.token);
-    const userName = decoded.email;
     const email = decoded.email;
+
+    const userName = await generateUniqueUserNameFromEmail(
+      this.userModel,
+      decoded.email,
+    );
+
     let user = await this.userModel.findOne({
       $or: [{ email: email }, { userName }],
     });
