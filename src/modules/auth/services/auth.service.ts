@@ -13,7 +13,10 @@ import { MailService } from '@/modules/mail/services/mail.service';
 import { Token, TokenDocumentType } from '@common/models/user/token.schema';
 import { User, UserDocumentType } from '@common/models/user/user.schema';
 import { TOKEN_TYPE } from '@common/types/token/token.enum';
-import { UserStatusEnum } from '@common/types/user/user.enum';
+import {
+  UserAuthMethodEnum,
+  UserStatusEnum,
+} from '@common/types/user/user.enum';
 import configuration from '@configs/configuration';
 import { lokiLogger } from '@configs/logger/logger.config';
 import {
@@ -24,7 +27,6 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { convertMinuteToUTC } from '@utils/date.util';
-import { extractEmailUsername } from '@utils/extract-email-username.util';
 import { generateRandomDigits } from '@utils/random_token.util';
 import * as bcrypt from 'bcrypt';
 import { randomUUID } from 'crypto';
@@ -99,7 +101,7 @@ export class AuthService {
         userName,
         pictureUrl: decoded.picture,
         isEmailVerified: true,
-        authMethod: 'social',
+        authMethod: UserAuthMethodEnum.SOCIAL,
       });
     } else {
       lokiLogger.info({
@@ -126,7 +128,10 @@ export class AuthService {
 
   async signUpUser(data: SignUpInputType): Promise<AuthSignupOutputData> {
     try {
-      const userName = extractEmailUsername(data.email);
+      const userName = await generateUniqueUserNameFromEmail(
+        this.userModel,
+        data.email,
+      );
       const password = data.password ?? Date.now();
 
       const existingUser = await this.userModel.findOne(
@@ -154,7 +159,7 @@ export class AuthService {
         userName: userName.toLowerCase(),
         isEmailVerified: false,
         password,
-        authMethod: 'default',
+        authMethod: UserAuthMethodEnum.EMAIL,
       });
 
       await this.sendEmailVerification(user);

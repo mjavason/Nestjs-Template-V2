@@ -5,9 +5,7 @@ export enum UserStatusEnum {
 
 export enum UserAuthMethodEnum {
   EMAIL = 'email',
-  GOOGLE = 'google',
-  FACEBOOK = 'facebook',
-  APPLE = 'apple',
+  SOCIAL = 'social',
   PHONE = 'phone',
 }
 
