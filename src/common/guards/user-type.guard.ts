@@ -1,5 +1,5 @@
 import { UserDocumentType } from '@common/models/user/user.schema';
-import { UserTypeEnum } from '@common/types/user/user.enum';
+import { UserTypeEnum } from '@common/types/user/user.type';
 import {
   CanActivate,
   ExecutionContext,

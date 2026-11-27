@@ -36,6 +36,7 @@ export async function paginate<T>(
 
   const pagination: PaginationType = {
     currentPage: page,
+    currentLimit: limit,
     totalPages,
     totalCount,
     hasNextPage,

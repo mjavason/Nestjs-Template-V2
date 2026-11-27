@@ -1,5 +1,5 @@
 import { createZodDto } from '@anatine/zod-nestjs';
-import { UserTypeEnum } from '@common/types/user/user.enum';
+import { UserTypeEnum } from '@common/types/user/user.type';
 import { z } from 'zod';
 
 export const signUpSchema = z.object({

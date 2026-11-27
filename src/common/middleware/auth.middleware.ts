@@ -1,6 +1,6 @@
 import { DecodedTokenType } from '@/common/middleware/types/decoded-token.type';
 import { User, UserDocumentType } from '@common/models/user/user.schema';
-import { UserStatusEnum } from '@common/types/user/user.enum';
+import { UserStatusEnum } from '@common/types/user/user.type';
 import configuration from '@configs/configuration';
 import {
   ForbiddenException,

@@ -2,7 +2,7 @@ import { UserService } from '@/modules/user/services/user.service';
 import { Auth } from '@common/decorators/auth.decorator';
 import { ObjectIdParamDto } from '@common/dtos/object-id.dto';
 import { PaginationQueryDto } from '@common/dtos/pagination.dto';
-import { UserTypeEnum } from '@common/types/user/user.enum';
+import { UserTypeEnum } from '@common/types/user/user.type';
 import { Body, Controller, Get, Param, Patch, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { FilterUserDto } from '../dtos/filter-user.dto';

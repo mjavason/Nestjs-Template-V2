@@ -1,7 +1,7 @@
 import { UserTypeGuard } from '@common/guards/user-type.guard';
 import { ErrorResponseDto } from '@common/types/responses/error.type';
 import { SimpleSuccessResponseDto } from '@common/types/responses/success.type';
-import { UserTypeEnum } from '@common/types/user/user.enum';
+import { UserTypeEnum } from '@common/types/user/user.type';
 import {
   applyDecorators,
   createParamDecorator,

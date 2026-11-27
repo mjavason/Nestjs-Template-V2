@@ -1,5 +1,5 @@
+import { TokenType } from '@/modules/auth/types/token.type';
 import { User } from '@common/models/user/user.schema';
-import { TokenType } from '@common/types/token/token.type';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument, Types } from 'mongoose';
 
@@ -29,6 +29,9 @@ export class Token implements TokenType {
     expires: 86400, // 24 hours in seconds
   })
   expiresAt: number;
+
+  @Prop({ type: Object, default: {} })
+  metaData: Record<string, any>;
 }
 
 export type TokenDocumentType = HydratedDocument<TokenType>;

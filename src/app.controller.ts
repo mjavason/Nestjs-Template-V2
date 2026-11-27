@@ -1,6 +1,6 @@
 import { AppService } from '@/app/app.service';
 import { Auth } from '@common/decorators/auth.decorator';
-import { UserTypeEnum } from '@common/types/user/user.enum';
+import { UserTypeEnum } from '@common/types/user/user.type';
 import configuration from '@configs/configuration';
 import { AppStageEnum } from '@configs/constants/constants';
 import { Controller, Get, Post } from '@nestjs/common';

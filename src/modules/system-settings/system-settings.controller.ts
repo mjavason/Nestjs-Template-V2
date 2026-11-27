@@ -1,7 +1,7 @@
 import { SystemSettingsSuccessResponseDto } from '@/modules/system-settings/types/system-settings-output.type';
 import { Auth } from '@common/decorators/auth.decorator';
 import { SimpleSuccessResponseDto } from '@common/types/responses/success.type';
-import { UserTypeEnum } from '@common/types/user/user.enum';
+import { UserTypeEnum } from '@common/types/user/user.type';
 import { Body, Controller, Delete, Get, Patch } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { UpdateSystemSettingsDto } from './dtos/update-system-settings.dto';

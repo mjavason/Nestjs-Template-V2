@@ -2,6 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 
 export type PaginationType = {
   currentPage: number;
+  currentLimit: number;
   totalPages: number;
   totalCount: number;
   hasNextPage: boolean;
@@ -13,6 +14,9 @@ export type PaginationType = {
 export class PaginationDto implements PaginationType {
   @ApiProperty({ example: 1 })
   currentPage: number;
+
+  @ApiProperty({ example: 10 })
+  currentLimit: number;
 
   @ApiProperty({ example: 1 })
   totalPages: number;

@@ -8,14 +8,14 @@ import { LoginDto } from '@/modules/auth/dtos/sign-in.dto';
 import { SocialSignUpDto } from '@/modules/auth/dtos/social-signup.dto';
 import { transformAuthSignup } from '@/modules/auth/transformers/auth-signup.transformer';
 import { AuthSignupOutputData } from '@/modules/auth/types/auth-outputs.types';
+import { TokenTypeEnum } from '@/modules/auth/types/token.type';
 import { MailService } from '@/modules/mail/services/mail.service';
 import { Token, TokenDocumentType } from '@common/models/user/token.schema';
 import { User, UserDocumentType } from '@common/models/user/user.schema';
-import { TOKEN_TYPE } from '@common/types/token/token.enum';
 import {
   UserAuthMethodEnum,
   UserStatusEnum,
-} from '@common/types/user/user.enum';
+} from '@common/types/user/user.type';
 import configuration from '@configs/configuration';
 import { lokiLogger } from '@configs/logger/logger.config';
 import {
@@ -204,7 +204,7 @@ export class AuthService {
     const token = await this.tokenModel.findOne({
       userId: user.id,
       token: dto.token,
-      type: TOKEN_TYPE.EMAIL_CONFIRM,
+      type: TokenTypeEnum.EMAIL_CONFIRM,
     });
     if (!token) throw new BadRequestException(errorMessage);
     if (Date.now() > token.expiresAt)
@@ -234,7 +234,7 @@ export class AuthService {
     const token = await this.tokenModel.findOne({
       userId: user.id,
       token: dto.token,
-      type: TOKEN_TYPE.EMAIL_CONFIRM, // TODO: Implement SMS service
+      type: TokenTypeEnum.EMAIL_CONFIRM, // TODO: Implement SMS service
     });
     if (!token) throw new BadRequestException(errorMessage);
     if (Date.now() > token.expiresAt)
@@ -280,7 +280,7 @@ export class AuthService {
       await this.tokenModel.create({
         userId: user.id,
         token: code,
-        type: TOKEN_TYPE.TWO_FACTOR,
+        type: TokenTypeEnum.TWO_FACTOR,
         expiresAt: new Date(Date.now() + convertMinuteToUTC(10)),
       });
 
@@ -327,7 +327,7 @@ export class AuthService {
     const tokenDoc = await this.tokenModel.findOne({
       userId: user.id,
       token: code,
-      type: TOKEN_TYPE.TWO_FACTOR,
+      type: TokenTypeEnum.TWO_FACTOR,
     });
     if (!tokenDoc) throw new UnauthorizedException('Invalid or expired code');
     if (Date.now() > tokenDoc.expiresAt)
@@ -335,7 +335,7 @@ export class AuthService {
 
     await this.tokenModel.deleteMany({
       userId: user.id,
-      type: TOKEN_TYPE.TWO_FACTOR,
+      type: TokenTypeEnum.TWO_FACTOR,
     });
 
     const token = this.generateAuthToken({ id: user.id, email: user.email });
@@ -368,7 +368,7 @@ export class AuthService {
     await this.tokenModel.create({
       userId: user.id,
       token: code,
-      type: TOKEN_TYPE.PASSWORD_RESET,
+      type: TokenTypeEnum.PASSWORD_RESET,
       expiresAt: new Date(Date.now() + convertMinuteToUTC(15)),
     });
 
@@ -397,7 +397,7 @@ export class AuthService {
     const tokenDoc = await this.tokenModel.findOne({
       userId: user.id,
       token: dto.token,
-      type: TOKEN_TYPE.PASSWORD_RESET,
+      type: TokenTypeEnum.PASSWORD_RESET,
     });
     if (!tokenDoc) throw new BadRequestException('Invalid or expired token');
     if (Date.now() > tokenDoc.expiresAt)
@@ -408,7 +408,7 @@ export class AuthService {
 
     await this.tokenModel.deleteMany({
       userId: user.id,
-      type: TOKEN_TYPE.PASSWORD_RESET,
+      type: TokenTypeEnum.PASSWORD_RESET,
     });
 
     lokiLogger.info({
@@ -445,7 +445,7 @@ export class AuthService {
     const code = generateRandomDigits(5);
     void this.tokenModel.create({
       userId: user.id,
-      type: TOKEN_TYPE.EMAIL_CONFIRM,
+      type: TokenTypeEnum.EMAIL_CONFIRM,
       token: code,
       expiresAt: new Date(Date.now() + convertMinuteToUTC(5)),
     });
@@ -477,7 +477,7 @@ export class AuthService {
     const code = generateRandomDigits(5);
     void this.tokenModel.create({
       userId: user.id,
-      type: TOKEN_TYPE.PHONE_CONFIRM,
+      type: TokenTypeEnum.PHONE_CONFIRM,
       token: code,
       expiresAt: new Date(Date.now() + convertMinuteToUTC(5)),
     });

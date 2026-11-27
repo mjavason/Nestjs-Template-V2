@@ -1,6 +1,9 @@
 import { Role } from '@common/models/user/role.schema';
-import { UserStatusEnum, UserTypeEnum } from '@common/types/user/user.enum';
-import { UserType } from '@common/types/user/user.type';
+import {
+  UserStatusEnum,
+  UserType,
+  UserTypeEnum,
+} from '@common/types/user/user.type';
 import { generateRandomAvatar } from '@common/utils/dicebar.util';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import * as bcrypt from 'bcrypt';
