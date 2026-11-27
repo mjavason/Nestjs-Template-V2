@@ -16,7 +16,6 @@ export type UserType = {
   role?: RoleDocumentType; //virtual
   permissions: string[];
   status: string;
-  isSuper: boolean;
   is2FAEnabled: boolean;
   hasActiveSubscription: boolean;
   isAutoSubscriptionEnabled: boolean;

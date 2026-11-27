@@ -1,4 +1,5 @@
 import { UserDocumentType } from '@common/models/user/user.schema';
+import { UserTypeEnum } from '@common/types/user/user.enum';
 import {
   CanActivate,
   ExecutionContext,
@@ -21,7 +22,7 @@ export class UserTypeGuard implements CanActivate {
     const { user } = context.switchToHttp().getRequest() as {
       user: UserDocumentType;
     };
-    if (user.isSuper) return true;
+    if (user.userType === UserTypeEnum.SUPER) return true;
     if (required.length === 0) return true;
 
     if (!required.includes(user.userType)) {

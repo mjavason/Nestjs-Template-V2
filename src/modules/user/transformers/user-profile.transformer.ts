@@ -14,7 +14,6 @@ export function transformUserProfile(
     isEmailVerified: user.isEmailVerified,
     role: user.role,
     status: user.status,
-    isSuper: user.isSuper,
     permissions: user.permissions,
     is2FAEnabled: user.is2FAEnabled,
     hasActiveSubscription: user.hasActiveSubscription,

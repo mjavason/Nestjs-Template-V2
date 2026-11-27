@@ -77,10 +77,6 @@ export class UserService {
       query.status = filter.status;
     }
 
-    if (filter.isSuper !== undefined) {
-      query.isSuper = filter.isSuper;
-    }
-
     if (filter.is2FAEnabled !== undefined) {
       query.is2FAEnabled = filter.is2FAEnabled;
     }

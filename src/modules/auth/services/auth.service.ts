@@ -255,7 +255,6 @@ export class AuthService {
         is2FAEnabled: 1,
         isActive: 1,
         userType: 1,
-        isSuper: 1,
       },
     );
 

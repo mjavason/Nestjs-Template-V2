@@ -30,9 +30,6 @@ export class UserProfileOutput {
   @ApiProperty()
   status: string;
 
-  @ApiProperty()
-  isSuper: boolean;
-
   @ApiProperty({ type: [String] })
   permissions: string[];
 

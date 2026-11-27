@@ -50,9 +50,6 @@ export class User implements UserType {
   @Prop()
   authMethod: string;
 
-  @Prop({ default: false })
-  isSuper: boolean;
-
   @Prop({ default: [] })
   permissions: string[];
 

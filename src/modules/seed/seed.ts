@@ -41,7 +41,6 @@ async function bootstrap() {
       email: 'testerzero@gmail.com',
       password: 'Strong@password123',
       userName: 'testerzero',
-      isSuper: true,
       roleId: adminRole.id,
       isEmailVerified: true,
       userType: UserTypeEnum.SUPER,

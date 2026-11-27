@@ -15,9 +15,6 @@ export const FilterUserSchema = z.object({
     .optional(),
   phoneNumber: z.string().optional(),
   status: z.string().optional(),
-  isSuper: z.coerce
-    .boolean({ message: 'Invalid super user status' })
-    .optional(),
   is2FAEnabled: z.coerce.boolean({ message: 'Invalid 2FA status' }).optional(),
   hasActiveSubscription: z.coerce
     .boolean({ message: 'Invalid subscription status' })
