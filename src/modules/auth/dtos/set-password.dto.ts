@@ -11,5 +11,4 @@ export const setPasswordSchema = z.object({
     ),
 });
 
-export type SetPasswordInputType = z.infer<typeof setPasswordSchema>;
 export class SetPasswordDto extends createZodDto(setPasswordSchema) {}

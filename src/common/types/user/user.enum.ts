@@ -20,4 +20,5 @@ export enum UserTypeEnum {
   USER = 'user',
   ADMIN = 'admin',
   SUPER = 'super',
+  VENDOR = 'vendor',
 }

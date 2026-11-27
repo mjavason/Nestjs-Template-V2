@@ -12,9 +12,6 @@ export const confirmPhoneNumberSchema = z.object({
     .regex(/^\d{5}$/, { message: 'Token must be a 5-digit number' }),
 });
 
-export type ConfirmPhoneNumberInputType = z.infer<
-  typeof confirmPhoneNumberSchema
->;
 export class ConfirmPhoneNumberDto extends createZodDto(
   confirmPhoneNumberSchema,
 ) {}

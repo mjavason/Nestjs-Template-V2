@@ -1,4 +1,5 @@
 import { createZodDto } from '@anatine/zod-nestjs';
+import { UserTypeEnum } from '@common/types/user/user.enum';
 import { z } from 'zod';
 
 export const signUpSchema = z.object({
@@ -16,7 +17,9 @@ export const signUpSchema = z.object({
       'Password must contain a number and special character',
     )
     .trim(),
+  userType: z
+    .enum([UserTypeEnum.USER, UserTypeEnum.VENDOR])
+    .default(UserTypeEnum.USER),
 });
 
-export type SignUpInputType = z.infer<typeof signUpSchema>;
 export class SignUpDto extends createZodDto(signUpSchema) {}

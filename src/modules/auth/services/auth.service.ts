@@ -5,7 +5,6 @@ import { ForgotPasswordDto } from '@/modules/auth/dtos/forgot-email.dto';
 import { RequestEmailVerificationDto } from '@/modules/auth/dtos/request-email-verification.dto';
 import { ResetPasswordDto } from '@/modules/auth/dtos/reset-password.dto';
 import { LoginDto } from '@/modules/auth/dtos/sign-in.dto';
-import { SignUpInputType } from '@/modules/auth/dtos/sign-up.dto';
 import { SocialSignUpDto } from '@/modules/auth/dtos/social-signup.dto';
 import { transformAuthSignup } from '@/modules/auth/transformers/auth-signup.transformer';
 import { AuthSignupOutputData } from '@/modules/auth/types/auth-outputs.types';
@@ -34,6 +33,7 @@ import * as firebaseAdmin from 'firebase-admin';
 import * as jwt from 'jsonwebtoken';
 import { Model } from 'mongoose';
 import { RequestPhoneNumberVerificationDto } from '../dtos/request-phone-verification';
+import { SignUpDto } from '../dtos/sign-up.dto';
 
 @Injectable()
 export class AuthService {
@@ -90,7 +90,10 @@ export class AuthService {
     );
 
     let user = await this.userModel.findOne({
-      $or: [{ email: email }, { userName }],
+      $or: [
+        { email: email, userType: data.userType },
+        { userName, userType: data.userType },
+      ],
     });
 
     if (!user) {
@@ -99,7 +102,7 @@ export class AuthService {
         lastName: decoded.lastName ?? '-',
         email,
         userName,
-        pictureUrl: decoded.picture,
+        avatarUrl: decoded.picture,
         isEmailVerified: true,
         authMethod: UserAuthMethodEnum.SOCIAL,
       });
@@ -126,7 +129,7 @@ export class AuthService {
     return transformAuthSignup(user, token);
   }
 
-  async signUpUser(data: SignUpInputType): Promise<AuthSignupOutputData> {
+  async signUpUser(data: SignUpDto): Promise<AuthSignupOutputData> {
     try {
       const userName = await generateUniqueUserNameFromEmail(
         this.userModel,
@@ -137,8 +140,8 @@ export class AuthService {
       const existingUser = await this.userModel.findOne(
         {
           $or: [
-            { email: data.email.toLowerCase() },
-            { userName: userName.toLowerCase() },
+            { email: data.email.toLowerCase(), userType: data.userType },
+            { userName: userName.toLowerCase(), userType: data.userType },
           ],
         },
         { _id: 1, email: 1, userName: 1 },
@@ -160,6 +163,7 @@ export class AuthService {
         isEmailVerified: false,
         password,
         authMethod: UserAuthMethodEnum.EMAIL,
+        userType: data.userType,
       });
 
       await this.sendEmailVerification(user);
@@ -189,8 +193,10 @@ export class AuthService {
 
   async confirmEmail(dto: ConfirmEmailDto) {
     const errorMessage = 'Invalid or expired token';
+
     const user = await this.userModel.findOne({
       email: dto.email.toLowerCase(),
+      userType: dto.userType,
     });
     if (!user) throw new BadRequestException(errorMessage);
     if (user.isEmailVerified) return { message: 'Email verified successfully' };
@@ -249,7 +255,7 @@ export class AuthService {
 
   async login(dto: LoginDto) {
     const user = await this.userModel.findOne(
-      { email: dto.email.toLowerCase() },
+      { email: dto.email.toLowerCase(), userType: dto.userType },
       {
         password: 1,
         email: 1,
@@ -354,6 +360,7 @@ export class AuthService {
 
     const user = await this.userModel.findOne({
       email: dto.email.toLowerCase(),
+      userType: dto.userType,
     });
     if (!user) throw new BadRequestException('User not found');
 
@@ -418,7 +425,7 @@ export class AuthService {
     return jwt.sign(
       {
         expires: configuration().JWT_EXPIRY,
-        issuer: 'startup-api',
+        issuer: 'tara-api',
         sub: data.id,
         iat: Math.floor(Date.now() / 1000),
         jti: randomUUID(),
@@ -489,11 +496,12 @@ export class AuthService {
     });
   }
 
-  async requestEmailVerification(data: RequestEmailVerificationDto) {
+  async requestEmailVerification(dto: RequestEmailVerificationDto) {
     const message = { message: 'Verification email sent successfully' };
 
     const user = await this.userModel.findOne({
-      email: data.email.toLowerCase(),
+      email: dto.email.toLowerCase(),
+      userType: dto.userType,
     });
     if (!user) return message;
 
@@ -501,11 +509,12 @@ export class AuthService {
     return message;
   }
 
-  async requestPhoneVerification(data: RequestPhoneNumberVerificationDto) {
+  async requestPhoneVerification(dto: RequestPhoneNumberVerificationDto) {
     const message = { message: 'Verification sms sent successfully' };
 
     const user = await this.userModel.findOne({
-      phoneNumber: data.phone.toLowerCase(),
+      phoneNumber: dto.phone.toLowerCase(),
+      userType: dto.userType,
     });
     if (!user) return message;
 

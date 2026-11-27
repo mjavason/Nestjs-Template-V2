@@ -5,10 +5,7 @@ export const resetPasswordSchema = z.object({
   email: z
     .string({ message: 'Email is required' })
     .email({ message: 'Invalid email address' }),
-  token: z
-    .string({ message: 'Token is required' })
-    .length(5, { message: 'Token must be exactly 5 digits' })
-    .regex(/^\d{5}$/, { message: 'Token must be a 5-digit number' }),
+  token: z.string({ message: 'Token is required' }),
   password: z
     .string({ message: 'Password is required' })
     .min(8, 'Password must be at least 8 characters')
@@ -18,5 +15,4 @@ export const resetPasswordSchema = z.object({
     ),
 });
 
-export type ResetPasswordInputType = z.infer<typeof resetPasswordSchema>;
 export class ResetPasswordDto extends createZodDto(resetPasswordSchema) {}
