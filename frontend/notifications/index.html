@@ -59,9 +59,9 @@
       // Create an Audio object for notification sound
       const notificationSound = new Audio('notification.mp3');
 
-      // You must fetch a session token. It is what acts as the auth layer for SSE - /api/v1/sse
+      // Use the same auth token as in the backend for SSE connection
       const eventSource = new EventSource(
-        'http://localhost:5009/api/v1/notifications/events/H4IWPREW6keC',
+        'http://localhost:5009/api/v1/notifications/events/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHBpcmVzIjoiMzYwZCIsImlzc3VlciI6ImNoYXVmZmVyLWFwaSIsInN1YiI6IjZhMDYzMGMzNDQ4NzM3YzdjMjA1NWU0MCIsImlhdCI6MTc4NDczMTg3NiwianRpIjoiY2NkOTc4NjAtY2YxYy00NGFhLTk5OGEtYjM5NGI0ZDljOWI3In0.3SgdAmi4VWa4ZFzvMGEQq2cPCawiZZnB1WJZjAm3Cu8',
       );
 
       eventSource.onmessage = function (event) {

@@ -1,3 +1,5 @@
+import { PaginationType } from '@common/types/responses/pagination.type';
+
 export enum ConfigurationKey {
   PORT = 'PORT',
   APP_STAGE = 'APP_STAGE',
@@ -79,3 +81,21 @@ export enum TimeDurationInSeconds {
 }
 
 export const APP_NAME = 'Startup';
+
+export const EmptyPaginationResponse: {
+  data: { items: []; pagination: PaginationType };
+} = {
+  data: {
+    items: [],
+    pagination: {
+      currentPage: 1,
+      currentLimit: 10,
+      totalPages: 1,
+      totalCount: 0,
+      hasNextPage: false,
+      hasPreviousPage: false,
+      nextPage: null,
+      previousPage: null,
+    },
+  },
+};
