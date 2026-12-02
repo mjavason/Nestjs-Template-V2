@@ -20,6 +20,4 @@ export enum TokenTypeEnum {
   PHONE_CONFIRM = 'phone_confirm',
   REFRESH_TOKEN = 'refresh_token',
   TWO_FACTOR = 'two_factor',
-  LIVE_LOCATION_SHARE = 'live_location_share',
-  RIDE_SHARE = 'ride_share',
 }
