@@ -48,6 +48,7 @@ export class AppModule {
           '/auth/forgot_password',
           '/auth/reset_password',
           '/auth/verify_2fa',
+          '/auth/verify_code',
           '/auth/request_email_verification',
           '/auth/request_phone_number_verification',
           '/auth/username/(.*)',
