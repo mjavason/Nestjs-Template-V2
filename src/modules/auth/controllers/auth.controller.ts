@@ -5,11 +5,12 @@ import { ResetPasswordDto } from '@/modules/auth/dtos/reset-password.dto';
 import { LoginDto } from '@/modules/auth/dtos/sign-in.dto';
 import { SignUpDto } from '@/modules/auth/dtos/sign-up.dto';
 import { SocialSignUpDto } from '@/modules/auth/dtos/social-signup.dto';
-import { Verify2FADto } from '@/modules/auth/dtos/verify-2fa.dto';
 import { AuthService } from '@/modules/auth/services/auth.service';
 import { AuthSignupOutputDto } from '@/modules/auth/types/auth-outputs.types';
 import { Body, Controller, Param, Post } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Verify2FADto } from '../dtos/verify-2fa-code.dto';
+import { VerifyCodeDto } from '../dtos/verify-auth-code.dto';
 
 @Controller('auth')
 @ApiTags('Auth')
@@ -69,6 +70,13 @@ export class AuthController {
   })
   async socialRegister(@Body() body: SocialSignUpDto) {
     return await this.authService.socialAuth(body);
+  }
+
+  @Post('verify_code')
+  @ApiOperation({ summary: 'Verify 2FA code' })
+  @ApiOkResponse({ type: AuthSignupOutputDto })
+  async verifyCode(@Body() body: VerifyCodeDto) {
+    return await this.authService.verifyAuthCode(body);
   }
 
   @Post('verify_2fa')

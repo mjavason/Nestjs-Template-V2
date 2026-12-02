@@ -34,6 +34,7 @@ import * as jwt from 'jsonwebtoken';
 import { Model } from 'mongoose';
 import { RequestPhoneNumberVerificationDto } from '../dtos/request-phone-verification';
 import { SignUpDto } from '../dtos/sign-up.dto';
+import { VerifyCodeDto } from '../dtos/verify-auth-code.dto';
 
 @Injectable()
 export class AuthService {
@@ -316,6 +317,27 @@ export class AuthService {
 
     this.isUserActive(user);
     return transformAuthSignup(user, token);
+  }
+
+  async verifyAuthCode(data: VerifyCodeDto) {
+    const { email, code, userType, tokenType } = data;
+
+    const user = await this.userModel.findOne({
+      email: email.toLowerCase(),
+      userType,
+    });
+    if (!user) throw new BadRequestException('User not found');
+
+    const tokenDoc = await this.tokenModel.findOne({
+      userId: user.id,
+      token: code,
+      type: tokenType,
+    });
+    if (!tokenDoc) throw new BadRequestException('Invalid or expired code');
+    if (Date.now() > tokenDoc.expiresAt)
+      throw new BadRequestException('Invalid or expired code');
+
+    return { message: 'Code verified successfully' };
   }
 
   async verifyTwoFactor(email: string, code: string) {
