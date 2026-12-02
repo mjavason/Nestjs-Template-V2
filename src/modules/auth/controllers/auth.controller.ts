@@ -73,7 +73,7 @@ export class AuthController {
   }
 
   @Post('verify_code')
-  @ApiOperation({ summary: 'Verify 2FA code' })
+  @ApiOperation({ summary: 'Verify auth code' })
   @ApiOkResponse({ type: AuthSignupOutputDto })
   async verifyCode(@Body() body: VerifyCodeDto) {
     return await this.authService.verifyAuthCode(body);
