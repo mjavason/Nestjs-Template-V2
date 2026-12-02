@@ -413,12 +413,13 @@ export class AuthService {
   async resetPassword(dto: ResetPasswordDto) {
     const user = await this.userModel.findOne({
       email: dto.email.toLowerCase(),
+      userType: dto.userType,
     });
     if (!user) throw new BadRequestException('User not found');
 
     const tokenDoc = await this.tokenModel.findOne({
       userId: user.id,
-      token: dto.token,
+      token: dto.code,
       type: TokenTypeEnum.PASSWORD_RESET,
     });
     if (!tokenDoc) throw new BadRequestException('Invalid or expired token');

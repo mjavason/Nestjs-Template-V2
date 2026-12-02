@@ -26,7 +26,7 @@ export class User implements UserType {
   @Prop()
   pictureUrl: string;
 
-  @Prop({ unique: true, index: true })
+  @Prop({ index: true })
   email: string;
 
   @Prop({ default: false })
